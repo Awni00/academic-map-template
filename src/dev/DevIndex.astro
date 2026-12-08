@@ -59,6 +59,12 @@ const href = (page: (typeof DEV_PAGES)[number]) =>
 </BaseLayout>
 
 <style>
+  /* A link index, not prose: no markers from `.article-content`. */
+  .dev-index,
+  .dev-index__variants {
+    list-style: none;
+  }
+
   .dev-index > li + li {
     margin-top: 1rem;
   }

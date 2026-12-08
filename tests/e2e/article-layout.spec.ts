@@ -72,12 +72,16 @@ test("wide display math is marked to fade where it overflows, and narrow math is
   await page.context().close();
 });
 
-test("nested lists show markers", async ({ browser }) => {
+test("lists show markers at every level, and component lists do not", async ({ browser }) => {
   const page = await open(browser, 1440);
-  const nested = page.locator(".fixture-nested-list li > :is(ul, ol)");
-  for (const list of await nested.all()) {
-    expect(await list.evaluate((element) => getComputedStyle(element).listStyleType)).not.toBe("none");
-  }
+  const style = (selector: string) =>
+    page.locator(selector).first().evaluate((element) => getComputedStyle(element).listStyleType);
+  expect(await style(".article-content > ul")).toBe("disc");
+  expect(await style(".article-content > ol")).toBe("decimal");
+  expect(await style(".article-content > ul > li > ul")).toBe("circle");
+  expect(await style(".article-content > ul > li > ul > li > ul")).toBe("square");
+  expect(await style(".article-content > ul > li > ol")).toBe("decimal");
+  expect(await style(".article-byline__list")).toBe("none");
   await page.context().close();
 });
 

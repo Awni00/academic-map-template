@@ -442,27 +442,44 @@
   padding-left: 1.4em;
 }
 
+/* The 1.4em gutter holds a bullet or a one-digit number. A list that
+   reaches item 10 needs room for the second digit, or `.article-content`
+   (which clips sideways) cuts the number off at the text edge. */
+.article-content ol:has(> li:nth-child(10)) {
+  padding-left: 1.95em;
+}
+
 .article-content li {
   margin: 6px 0;
 }
 
-/* Nested lists get markers, which Tailwind's preflight strips from every
-   list: without one, an indented item reads as a stray indented line rather
-   than part of the item above. Top-level lists stay unmarked, as designed.
-   `:where` keeps these below any component's own list styling. */
-.article-content :where(li > ul) {
+/* List markers, which Tailwind's preflight strips from every list: bullets
+   for `ul` (disc, then circle, then square as they nest) and numbers for
+   `ol`, in the muted colour so they sit behind the text. The top-level
+   rules carry no specificity at all, so any list a component styles itself
+   (a figure legend, the dev index) keeps `list-style: none` whatever the
+   stylesheet order; the nested ones only need to beat those. */
+:where(.article-content) :where(ul) {
   list-style: disc;
 }
 
-.article-content :where(li li > ul) {
+:where(.article-content) :where(ol) {
+  list-style: decimal;
+}
+
+.article-content :where(li > ul) {
   list-style: circle;
+}
+
+.article-content :where(li li > ul) {
+  list-style: square;
 }
 
 .article-content :where(li > ol) {
   list-style: decimal;
 }
 
-.article-content :where(li li)::marker {
+.article-content :where(li)::marker {
   color: var(--color-muted);
 }
 
