@@ -241,7 +241,9 @@ export default function GraphCanvas({
   // place the floating label. `null` when the pointer is over empty canvas.
   const [hover, setHover] = useState<{ node: any; x: number; y: number } | null>(null);
   // Where the current press started, so a pan doesn't register as a click.
-  const pressRef = useRef<{ x: number; y: number } | null>(null);
+  // `strayed` latches once the pointer has travelled past the tolerance at any
+  // point: a drag carried away and brought back is still a drag.
+  const pressRef = useRef<{ x: number; y: number; strayed: boolean } | null>(null);
   // Live for the pan predicate, which d3 evaluates at gesture start: React
   // state would be a frame late and would re-render the canvas mid-press.
   const draggingRef = useRef(false);
@@ -544,6 +546,11 @@ export default function GraphCanvas({
     event.target instanceof Element && Boolean(event.target.closest(".graph-zoom"));
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    const press = pressRef.current;
+    if (press && event.buttons !== 0 && !press.strayed) {
+      press.strayed =
+        Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_CLICK_TOLERANCE_PX;
+    }
     const held = grabRef.current;
     if (held) {
       dragTo(held, event);
@@ -558,8 +565,11 @@ export default function GraphCanvas({
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (onControls(event)) return;
-    pressRef.current = { x: event.clientX, y: event.clientY };
+    pressRef.current = { x: event.clientX, y: event.clientY, strayed: false };
     if (drag === "none") return;
+    // Only the primary button grabs. A right-press opens a context menu, and a
+    // wobble while it does would otherwise pin the node and reheat the layout.
+    if (event.button !== 0) return;
     // Touch is left to pan and pinch. Claiming the gesture would need
     // `touch-action: none` across the canvas — d3 only blocks page scroll from
     // its own `touchmove` — which costs a tall canvas its scroll-through on a
@@ -653,7 +663,7 @@ export default function GraphCanvas({
     if (!onSelect || onControls(event)) return;
     if (press) {
       const travel = Math.hypot(event.clientX - press.x, event.clientY - press.y);
-      if (travel > DRAG_CLICK_TOLERANCE_PX) return; // that was a pan
+      if (press.strayed || travel > DRAG_CLICK_TOLERANCE_PX) return; // that was a pan or a drag
     }
     const node = nodeUnderEvent(event)?.node;
     if (!node || !isTypeInteractive(node.type)) return;
