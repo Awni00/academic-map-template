@@ -110,6 +110,10 @@ const rewriteRedirectStubs: AstroIntegration = {
 export default defineConfig({
   site: siteConfig.url,
   output: "static",
+  // Astro 7 defaults to "jsx", which drops the line breaks between inline
+  // elements and so joins words ("v1: May" becomes "v1:May"). `true` compresses
+  // without changing how the page reads.
+  compressHTML: true,
   redirects: shortLinks.redirects,
   fonts: siteFonts,
   devToolbar: {

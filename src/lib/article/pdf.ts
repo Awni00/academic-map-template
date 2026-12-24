@@ -148,7 +148,7 @@ async function renderPdfToCache(
   } catch (error) {
     throw new Error(`Failed to render PDF figure ${pdfPath}`, { cause: error });
   } finally {
-    await pdfDocument.destroy();
+    await loadingTask.destroy();
   }
 }
 
